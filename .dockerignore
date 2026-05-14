@@ -1,0 +1,11 @@
+.git
+.gitignore
+*.md
+.env
+airflow/logs/
+airflow/data/
+airflow/plugins/
+airflow/tests/
+**/__pycache__/
+*.pyc
+.cache/
