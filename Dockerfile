@@ -11,13 +11,13 @@ RUN apt-get update \
 USER airflow
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 
-# Use the virtualenv provided by the base image
 RUN pip install --no-cache-dir \
+    "apache-airflow==2.9.1" \
     openmeteo-requests \
     requests-cache \
     retry-requests \
     pandas \
-    pyspark \
+    pyspark==3.5.1 \
     sqlalchemy \
     psycopg2-binary \
     apache-airflow-providers-apache-spark

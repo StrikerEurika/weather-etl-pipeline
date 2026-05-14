@@ -9,3 +9,8 @@ airflow/tests/
 **/__pycache__/
 *.pyc
 .cache/
+
+logs/
+data/
+plugins/
+tests/

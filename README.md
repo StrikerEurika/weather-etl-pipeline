@@ -23,7 +23,7 @@ This project implements an automated ETL pipeline that extracts weather data fro
 
 2. **Access Airflow UI:**
    Open `http://localhost:8080` in your browser.
-   (Default login: user `airflow`, password `airflow`)
+   (Default login: user `airflow`, password `airflow`. The database and user are initialized automatically upon first run.)
 
 3. **Configure Spark Connection (if not already set):**
    - Go to **Admin -> Connections**.

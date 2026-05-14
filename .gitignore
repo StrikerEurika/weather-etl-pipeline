@@ -1,2 +1,8 @@
 .env
 note.txt
+data/
+logs/
+plugins/
+tests/
+__pycache__/
+*.pyc

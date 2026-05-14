@@ -58,6 +58,26 @@ services:
     command: scheduler
     restart: always
 
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+            --username airflow \
+            --firstname airflow \
+            --lastname airflow \
+            --role Admin \
+            --email airflow@airflow.com \
+            --password airflow
+        airflow connections add 'spark_default' \
+            --conn-type 'spark' \
+            --conn-host 'spark://spark-master' \
+            --conn-port '7077'
+    restart: on-failure
+
   spark-master:
     image: public.ecr.aws/bitnami/spark:3.5
     environment:

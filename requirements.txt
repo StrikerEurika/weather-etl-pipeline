@@ -2,7 +2,7 @@ openmeteo-requests
 requests-cache
 retry-requests
 pandas
-pyspark
+pyspark==3.5.1
 sqlalchemy
 psycopg2-binary
 apache-airflow-providers-apache-spark
