@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir \
     requests-cache \
     retry-requests \
     pandas \
-    pyspark==3.5.1 \
+    pyspark==3.5.6 \
     sqlalchemy \
     psycopg2-binary \
     apache-airflow-providers-apache-spark
