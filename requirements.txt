@@ -1,0 +1,5 @@
+openmeteo-requests==1.11.0
+requests-cache==1.2.0
+retry-requests==2.0.0
+numpy==1.26.4
+pandas==2.2.2
