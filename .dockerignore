@@ -1,6 +1,6 @@
 .git
 .gitignore
-*.md
+# *.md removed to allow README.md for uv build
 .env
 airflow/logs/
 airflow/data/

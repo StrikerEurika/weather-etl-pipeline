@@ -13,10 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 USER airflow
 
 # Copy configuration files
-COPY pyproject.toml uv.lock ./
+# We need README.md because it's referenced in pyproject.toml
+COPY pyproject.toml uv.lock README.md ./
 
 # Use uv to install dependencies
-# --system flag is used because we are in the airflow user environment 
-# which already has a python environment we want to populate.
-# --frozen ensures we use the exact versions in uv.lock
-RUN uv pip install --no-cache --system --frozen .
+# We use -r pyproject.toml to install ONLY the dependencies
+# and avoid trying to build the current directory as a package.
+RUN uv pip install --no-cache --system -r pyproject.toml
+ADD source dest
