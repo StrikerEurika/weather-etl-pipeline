@@ -1,5 +1,5 @@
 [project]
-name = "etl-weather-pipeline"
+name = "weather-etl-pipeline"
 version = "0.1.0"
 description = "A simple weather ETL pipeline using Airflow and Postgres"
 readme = "README.md"

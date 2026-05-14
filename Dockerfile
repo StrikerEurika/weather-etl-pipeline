@@ -20,4 +20,3 @@ COPY pyproject.toml uv.lock README.md ./
 # We use -r pyproject.toml to install ONLY the dependencies
 # and avoid trying to build the current directory as a package.
 RUN uv pip install --no-cache --system -r pyproject.toml
-ADD source dest

@@ -27,7 +27,7 @@ This project implements an automated ETL pipeline that extracts weather data fro
 
 5. **Verify the data in PostgreSQL:**
    ```bash
-   docker exec -it etl-airflow-spark-postgres-1 psql -U airflow -d airflow -c "SELECT * FROM weather_data LIMIT 10;"
+   docker exec -it weather-etl-pipeline-postgres-1 psql -U airflow -d airflow -c "SELECT * FROM weather_data LIMIT 10;"
    ```
 
 ## Project Structure
