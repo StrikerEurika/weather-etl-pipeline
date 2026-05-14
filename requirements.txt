@@ -1,0 +1,8 @@
+openmeteo-requests
+requests-cache
+retry-requests
+pandas
+pyspark
+sqlalchemy
+psycopg2-binary
+apache-airflow-providers-apache-spark
