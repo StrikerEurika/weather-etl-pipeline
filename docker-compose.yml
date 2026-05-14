@@ -12,10 +12,8 @@ x-airflow-common:
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session'
     AIRFLOW__SCHEDULER__STATSD_ON: 'false'
-    JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
   volumes:
     - ./dags:/opt/airflow/dags
-    - ./scripts:/opt/airflow/scripts
     - ./data:/opt/airflow/data
     - ./logs:/opt/airflow/logs
     - ./plugins:/opt/airflow/plugins
@@ -72,41 +70,7 @@ services:
             --role Admin \
             --email airflow@airflow.com \
             --password airflow
-        airflow connections add 'spark_default' \
-            --conn-type 'spark' \
-            --conn-host 'spark://spark-master' \
-            --conn-port '7077'
     restart: on-failure
-
-  spark-master:
-    image: public.ecr.aws/bitnami/spark:3.5
-    environment:
-      - SPARK_MODE=master
-      - SPARK_RPC_AUTHENTICATION_ENABLED=no
-      - SPARK_RPC_ENCRYPTION_ENABLED=no
-      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
-      - SPARK_SSL_ENABLED=no
-    ports:
-      - "8081:8080"
-      - "7077:7077"
-    volumes:
-      - ./data:/opt/bitnami/spark/data
-      - ./scripts:/opt/bitnami/spark/scripts
-
-  spark-worker:
-    image: public.ecr.aws/bitnami/spark:3.5
-    environment:
-      - SPARK_MODE=worker
-      - SPARK_MASTER_URL=spark://spark-master:7077
-      - SPARK_RPC_AUTHENTICATION_ENABLED=no
-      - SPARK_RPC_ENCRYPTION_ENABLED=no
-      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
-      - SPARK_SSL_ENABLED=no
-    volumes:
-      - ./data:/opt/bitnami/spark/data
-      - ./scripts:/opt/bitnami/spark/scripts
-    depends_on:
-      - spark-master
 
 volumes:
   postgres_data:

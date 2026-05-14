@@ -1,23 +1,22 @@
 FROM apache/airflow:2.9.1
 
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
 USER root
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends \
-         openjdk-17-jre-headless \
-  && apt-get autoremove -yqq --purge \
-  && apt-get clean \
-  && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && apt-get autoremove -yqq --purge \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 USER airflow
-ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 
-RUN pip install --no-cache-dir \
-    "apache-airflow==2.9.1" \
-    openmeteo-requests \
-    requests-cache \
-    retry-requests \
-    pandas \
-    pyspark==3.5.6 \
-    sqlalchemy \
-    psycopg2-binary \
-    apache-airflow-providers-apache-spark
+# Copy configuration files
+COPY pyproject.toml uv.lock ./
+
+# Use uv to install dependencies
+# --system flag is used because we are in the airflow user environment 
+# which already has a python environment we want to populate.
+# --frozen ensures we use the exact versions in uv.lock
+RUN uv pip install --no-cache --system --frozen .

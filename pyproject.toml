@@ -1,0 +1,18 @@
+[project]
+name = "etl-weather-pipeline"
+version = "0.1.0"
+description = "A simple weather ETL pipeline using Airflow and Postgres"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "openmeteo-requests",
+    "requests-cache",
+    "retry-requests",
+    "pandas",
+    "sqlalchemy",
+    "psycopg2-binary",
+    "apache-airflow==2.9.1",
+]
+
+[tool.uv]
+managed = true

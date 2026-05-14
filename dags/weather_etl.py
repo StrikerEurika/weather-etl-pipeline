@@ -1,12 +1,12 @@
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from airflow.providers.apache.spark.operators.spark_submit import SparkSubmitOperator
 from datetime import datetime, timedelta
 import openmeteo_requests
 import requests_cache
 import pandas as pd
 from retry_requests import retry
 import os
+import shutil
 from sqlalchemy import create_engine
 
 # Default arguments for the DAG
@@ -65,12 +65,37 @@ def extract_weather_data():
     hourly_dataframe.to_csv('/opt/airflow/data/raw/weather_raw.csv', index=False)
     print("Raw weather data extracted and saved to /opt/airflow/data/raw/weather_raw.csv")
 
+def transform_weather_data_python():
+    input_path = '/opt/airflow/data/raw/weather_raw.csv'
+    output_dir = '/opt/airflow/data/processed'
+    
+    if not os.path.exists(input_path):
+        raise FileNotFoundError(f"Input file not found: {input_path}")
+        
+    df = pd.read_csv(input_path)
+
+    # Perform transformations
+    # 1. Add processed_at timestamp
+    df['processed_at'] = pd.Timestamp.now()
+    
+    # 2. Filter out any rows where temperature_2m is null
+    df = df[df['temperature_2m'].notnull()]
+
+    # Ensure output directory exists and is clean (matching Spark's overwrite mode)
+    if os.path.exists(output_dir):
+        shutil.rmtree(output_dir)
+    os.makedirs(output_dir, exist_ok=True)
+    
+    # Save to CSV
+    output_path = os.path.join(output_dir, 'weather_processed.csv')
+    df.to_csv(output_path, index=False)
+    print(f"Transformed data saved to {output_path}")
+
 def load_weather_to_postgres():
-    # Path to the directory where Spark wrote the processed data
-    # Spark writes a directory of part files, we need to find the CSV file inside it
+    # Path to the directory where we wrote the processed data
     processed_dir = '/opt/airflow/data/processed'
     
-    # Find the CSV file in the directory (Spark output)
+    # Find the CSV file in the directory
     csv_files = [f for f in os.listdir(processed_dir) if f.endswith('.csv')]
     if not csv_files:
         raise FileNotFoundError(f"No CSV file found in {processed_dir}")
@@ -89,7 +114,7 @@ def load_weather_to_postgres():
 with DAG(
     'weather_etl_pipeline',
     default_args=default_args,
-    description='A simple weather ETL pipeline using Airflow, Spark and Postgres',
+    description='A simple weather ETL pipeline using Airflow and Postgres',
     schedule_interval=timedelta(days=1),
     catchup=False,
 ) as dag:
@@ -99,13 +124,9 @@ with DAG(
         python_callable=extract_weather_data,
     )
 
-    transform_task = SparkSubmitOperator(
+    transform_task = PythonOperator(
         task_id='transform_weather',
-        application='/opt/airflow/scripts/transform.py',
-        conn_id='spark_default',
-        application_args=['/opt/airflow/data/raw/weather_raw.csv', '/opt/airflow/data/processed'],
-        # Specify the master URL explicitly as it's needed for SparkSubmitOperator
-        conf={"spark.master": "spark://spark-master:7077"}
+        python_callable=transform_weather_data_python,
     )
 
     load_task = PythonOperator(
